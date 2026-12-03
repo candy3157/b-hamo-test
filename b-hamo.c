@@ -217,23 +217,6 @@ done:
     return ok;
 }
 
-static void usage(void)
-{
-    err(L"사용법: loader.exe [--plan]\n");
-    err(L"  (옵션 없음)  내려받은 PowerShell 스크립트 실행\n");
-    err(L"  --plan      내려받은 뒤 실행 예정 명령만 출력\n");
-}
-
-/* --plan: 실행하지 않고 예정 명령만 보여준다. */
-static void print_plan(const wchar_t *scriptPath, const wchar_t *workDir)
-{
-    err(L"\n[*] 실행 계획 (--plan: 실제로 실행하지 않음)\n");
-    err(L"    스크립트  : %s\n", scriptPath);
-    err(L"    작업 폴더 : %s\n", workDir);
-    err(L"    예정 명령 : powershell.exe -NoProfile -File \"%s\" %s\n",
-        scriptPath, kScriptArgs);
-}
-
 /* 다운로드한 .ps1을 PowerShell로 실행하고 종료 코드를 돌려준다. */
 static BOOL run_script(const wchar_t *scriptPath, const wchar_t *workDir,
                        DWORD *exitCode)
@@ -281,27 +264,12 @@ static BOOL run_script(const wchar_t *scriptPath, const wchar_t *workDir,
 }
 
 
-int wmain(int argc, wchar_t **argv)
+int wmain(void)
 {
     wchar_t dir[MAX_PATH]      = { 0 };
     wchar_t dest[MAX_PATH]     = { 0 };
     wchar_t name[MAX_PATH]     = { 0 };
     wchar_t *q;
-    BOOL plan = FALSE;
-    int i;
-
-    for (i = 1; i < argc; i++) {
-        if (wcscmp(argv[i], L"--plan") == 0) {
-            plan = TRUE;
-        } else if (wcscmp(argv[i], L"--help") == 0 || wcscmp(argv[i], L"-h") == 0) {
-            usage();
-            return 0;
-        } else {
-            err(L"[!] 알 수 없는 옵션: %s\n", argv[i]);
-            usage();
-            return 2;
-        }
-    }
 
     /* 저장 위치 = 현재 사용자의 바탕화면(Desktop) */
     if (!desktop_dir(dir, ARRAYSIZE(dir))) {
@@ -337,11 +305,6 @@ int wmain(int argc, wchar_t **argv)
         CloseHandle(h);
     }
     err(L"[*] 크기 : %lu bytes\n", size);
-
-    if (plan) {
-        print_plan(dest, dir);
-        return 0;
-    }
 
     DWORD exitCode = 0;
     err(L"[*] PowerShell 스크립트 실행 중...\n");
